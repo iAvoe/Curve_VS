@@ -20,30 +20,45 @@ The filter allows you to redefine these two points and add some more. A new curv
 
 ## Usage
 
-    curve.Curve(clip clip[, int preset=0, float[] r=None, float[] g=None, float[] b=None, float[] y=None, float[] u=None, float[] v=None, float[] master=None, string acv=None, int[] planes=[0, 1, 2]])
+```python
+curve.Curve(clip clip[,
+    int preset=0,
+    float[] r=None, float[] g=None, float[] b=None,
+    float[] y=None, float[] u=None, float[] v=None,
+    float[] master=None,
+    string acv=None,
+    int[] planes=[0, 1, 2]])
+```
 
 * `clip`: Clip to process. Any planar format with integer sample type of 8–16 bit depth is supported.
-* `preset`: Selects one of the available color presets. Can be combined with `r`, `g`, `b` (explicit parameters take priority). Presets 1, 2, 10 are defined in RGB and should not be applied to YUV clips. Other presets can be used on YUV clips, applying only the first plane except preset 8.
-  * 0 = none
-  * 1 = color negative
-  * 2 = cross process
-  * 3 = darker
-  * 4 = increase contrast
-  * 5 = lighter
-  * 6 = linear contrast
-  * 7 = medium contrast
-  * 8 = negative
-  * 9 = strong contrast
-  * 10 = vintage
+* `preset`: Selects one of the available color presets.
+  * Can be combined with `r`, `g`, `b` (explicit parameters take priority).
 * `r`, `g`, `b`: Key points for plane 0/red/Y, 1/green/U, 2/blue/V.
 * `y`, `u`, `v`: Aliases of `r`, `g`, `b`. They also override `r`, `g`, `b` when both are given
 * `master`: Master key points (second-pass LUT applied after `r`/`g`/`b`).
 * `acv`: Path to a Photoshop curves file (`.acv`).
 * `planes`: Planes to process (in list) or bypass (not in list)
 
-### Examples
+### Value Ranges and Examples
 
-`r`/`y`/, `g`/`u`/, `b`/`v` values are a paired, comma separated coordinates ranged inbetween 0–1 within an array:
+| `preset` | Description | YUV clips |
+|:---:|---|---|
+| 0 | None | — |
+| 1 | Color negative | Not applicable |
+| 2 | Cross process | Not applicable |
+| 3 | Darker | Luma plane only |
+| 4 | Increase contrast | Luma plane only |
+| 5 | Lighter | Luma plane only |
+| 6 | Linear contrast | Luma plane only |
+| 7 | Medium contrast | Luma plane only |
+| 8 | Negative | — |
+| 9 | Strong contrast | Luma plane only |
+| 10 | Vintage | Not applicable |
+
+`r`/`y`/, `g`/`u`/, `b`/`v`:
+* All values are ranged inbetween 0–1
+* Expressing paired, comma separated coordinates
+* Defined within an array
 
 Create 3 key points, but since they align straight, a 45° line will be created, resulting to no changes
 
