@@ -18,6 +18,7 @@
  */
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
@@ -152,7 +153,7 @@ void interpolate(const std::vector<KeyPoint> &points, uint16_t *y, int lutSize, 
     constexpr int AD = 2; // sup  diagonal (above main)
 
     // Left-hand side of the polynomials into a tridiagonal matrix.
-    std::vector<double[3]> matrix(static_cast<size_t>(n));
+    std::vector<std::array<double, 3>> matrix(static_cast<size_t>(n));
     for (int i = 0; i < n; ++i) {
         matrix[i][BD] = 0.0;
         matrix[i][MD] = 0.0;

@@ -16,7 +16,7 @@ inline int Lut16Row(const uint16_t *src, const uint16_t *lut, uint16_t *dst,
     int x = 0;
     for (; x + 8 <= width; x += 8) {
         const uint16x8_t v = vld1q_u16(src + x);
-        uint16x8_t out;
+        uint16x8_t out = vdupq_n_u16(0);
         out = vsetq_lane_u16(lut[vgetq_lane_u16(v, 0)], out, 0);
         out = vsetq_lane_u16(lut[vgetq_lane_u16(v, 1)], out, 1);
         out = vsetq_lane_u16(lut[vgetq_lane_u16(v, 2)], out, 2);
