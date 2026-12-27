@@ -62,31 +62,33 @@ jobs:
           python -m wheel tags --python-tag py3 --abi-tag none --remove wheelhouse/*.whl
           ls wheelhouse
 
-      - name: Package plugin binary
+      - name: Stage plugin files (flat, no nested zip)
         shell: bash
         run: |
           version=$(sed -n "s/^  version : '\(.*\)'$/\1/p" meson.build)
-          mkdir -p plugin
-          python - <<'EOF'
+          cp wheelhouse/*.whl .
+          out="Curve-${version}-${{ matrix.platform }}"
+          mkdir -p "$out"
+          PLUGIN_DIR="$out" python - <<'EOF'
           import glob, os, zipfile
-          wheel = glob.glob("wheelhouse/*.whl")[0]
+          wheel = glob.glob("*.whl")[0]
+          out = os.environ["PLUGIN_DIR"]
           with zipfile.ZipFile(wheel) as z:
               for name in z.namelist():
                   if "/plugins/" in name and name.rsplit(".", 1)[-1] in ("dll", "so", "dylib"):
-                      with open(os.path.join("plugin", os.path.basename(name)), "wb") as f:
+                      with open(os.path.join(out, os.path.basename(name)), "wb") as f:
                           f.write(z.read(name))
           EOF
-          cp README.md plugin/
-          if [ -f LICENSE ]; then cp LICENSE plugin/; fi
-          ls plugin
-          (cd plugin && python -m zipfile -c "../Curve-${version}-${{ matrix.platform }}.zip" *)
+          cp README.md "$out/"
+          if [ -f LICENSE ]; then cp LICENSE "$out/"; fi
+          ls "$out"
 
       - uses: actions/upload-artifact@v7
         with:
           name: build-${{ matrix.platform }}
           path: |
-            wheelhouse/*.whl
-            Curve-*.zip
+            *.whl
+            Curve-*/*
 
   release:
     name: GitHub release
@@ -101,9 +103,17 @@ jobs:
           pattern: build-*
           path: dist
           merge-multiple: true
+      - name: Package plugin zips
+        shell: bash
+        run: |
+          cd dist
+          for d in Curve-*/; do
+            (cd "$d" && python3 -m zipfile -c "../${d%/}.zip" *)
+          done
+          ls
       - uses: softprops/action-gh-release@v3
         with:
           files: |
-            dist/**/*.whl
-            dist/**/*.zip
+            dist/*.whl
+            dist/Curve-*.zip
           generate_release_notes: true
