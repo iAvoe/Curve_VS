@@ -1,16 +1,14 @@
-Description
-===========
+## Description
 
 Apply color adjustments using curves (VapourSynth API v4).
 
 This filter is similar to Adobe Photoshop and GIMP curves tools. Each plane has its values defined by *N* key points tied from each other using a smooth curve. The x-axis represents the pixel values from the input frame, and the y-axis the new pixel values to be set for the output frame.
 
-By default, a curve is defined by the two points *(0;0)* and *(1;1)*. This creates a straight line where each original pixel value is "adjusted" to its own value, which means no change to the image.
+By default, a curve is defined by the two points *(0,0)* and *(1,1)*. This creates a straight line where each original pixel value is "adjusted" to its own value, which means no change to the image.
 
 The filter allows you to redefine these two points and add some more. A new curve (using a natural cubic spline interpolation) will be defined to pass smoothly through all these new coordinates. The new defined points need to be strictly increasing over the x-axis, and their x and y values must be in the *[0;1]* interval. If the computed curves happened to go outside the vector spaces, the values will be clipped accordingly.
 
-Features
-========
+## Features
 
 * **VapourSynth API v4** (`VapourSynthPluginInit2`) with bundled `VapourSynth4.h` / `VSHelper4.h` headers (no link dependency on `libvapoursynth`).
 * **Multi-platform SIMD dispatch**: runtime CPU detection with separate per-ISA static libraries:
@@ -20,8 +18,7 @@ Features
 * **Identity plane passthrough**: planes whose effective curve is identity are passed through zero-copy via `newVideoFrame2`.
 * **RAII safety**: all VapourSynth node handles and spline solver buffers are managed with RAII.
 
-Usage
-=====
+## Usage
 
     curve.Curve(clip clip[, int preset=0, float[] r=None, float[] g=None, float[] b=None, float[] y=None, float[] u=None, float[] v=None, float[] master=None, string acv=None, int[] planes=[0, 1, 2]])
 
@@ -38,16 +35,29 @@ Usage
   * 8 = negative
   * 9 = strong contrast
   * 10 = vintage
-* `r`: Key points for the red / Y plane.
-* `g`: Key points for the green / U plane.
-* `b`: Key points for the blue / V plane.
-* `y`, `u`, `v`: Key points for the Y, U, V planes, applied directly to planes 0, 1, 2 (the YUV-oriented aliases of `r`, `g`, `b`). They take priority over `r`, `g`, `b` when both are given for the same plane.
+* `r`, `g`, `b`: Key points for plane 0/red/Y, 1/green/U, 2/blue/V.
+* `y`, `u`, `v`: Aliases of `r`, `g`, `b`. They also override `r`, `g`, `b` when both are given
 * `master`: Master key points (second-pass LUT applied after `r`/`g`/`b`).
 * `acv`: Path to a Photoshop curves file (`.acv`).
-* `planes`: Planes to process. Unprocessed planes are passed through untouched.
+* `planes`: Planes to process (in list) or bypass (not in list)
 
-Compilation
-===========
+### Examples
+
+`r`/`y`/, `g`/`u`/, `b`/`v` values are a paired, comma separated coordinates ranged inbetween 0–1 within an array:
+
+Create 3 key points, but since they align straight, a 45° line will be created, resulting to no changes
+
+```python
+clip = core.curve.Curve(clip, y=[0,0, 0.5,0.5 1,1])
+```
+
+Create a downward curve, compressing the luma plane:
+
+```python
+clip = core.curve.Curve(clip, y=[0,0, 0.419608,0.49804, 1,1])
+```
+
+## Build
 
 ```bash
 meson setup build
@@ -56,8 +66,7 @@ meson test -C build --print-errorlogs
 meson install -C build
 ```
 
-Project Structure
-=================
+## Project Structure
 
 ```
 src/
@@ -75,7 +84,6 @@ vapoursynth/
   VSHelper4.h         Bundled API v4 helper header
 ```
 
-License
-=======
+## License
 
 LGPL-3.0-or-later (see `LICENSE`).
